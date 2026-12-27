@@ -5,7 +5,7 @@ FIELDS = ["path", "query", "body"]
 
 
 def scan(req):
-    """İsteği normalize eder ve tüm imzalarla karşılaştırır."""
+    """İsteği normalize eder ve tüm aktif imzalarla karşılaştırır."""
     norm = normalize_request(req)
     matches = []
     for field in FIELDS:
@@ -13,6 +13,8 @@ def scan(req):
         if not text:
             continue
         for sig in SIGNATURES:
+            if not sig["enabled"]:
+                continue
             found = sig["regex"].search(text)
             if found:
                 matches.append({
